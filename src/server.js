@@ -1089,7 +1089,7 @@ function describeRequestAnalysisTraceItems(content, attachments = []) {
 function describeNoAutomaticContextTraceDetail(content, attachments = []) {
   const candidates = [];
   if (shouldUseCompanyDocumentContext(content)) candidates.push("회사 문서");
-  if (shouldAutoCollectOfficialDocs(content)) candidates.push("공식 문서");
+  if (shouldAutoUseOfficialDocumentation(content)) candidates.push("공식 문서");
   if (shouldAutoUseWebSearch(content)) candidates.push("웹 검색");
   if (extractHttpUrls(content).length) candidates.push("URL 요약");
   if (attachments.length) candidates.push("첨부 파일");
@@ -1100,7 +1100,7 @@ function describeNoAutomaticContextTraceDetail(content, attachments = []) {
 function describeNoAutomaticContextTraceItems(content) {
   const items = [];
   if (!shouldUseCompanyDocumentContext(content)) items.push("회사 문서: 현재 질문만으로 내부 문서 조회 신호가 약함");
-  if (!shouldAutoCollectOfficialDocs(content)) items.push("공식 문서: 특정 제품/라이브러리 공식 문서 요청이 아님");
+  if (!shouldAutoUseOfficialDocumentation(content)) items.push("공식 문서: 특정 제품/라이브러리 공식 문서 요청이 아님");
   if (!shouldAutoUseWebSearch(content)) items.push("웹 검색: 최신성/외부 검색 요청 신호가 약함");
   if (!extractHttpUrls(content).length) items.push("URL 요약: 사용자 메시지에 URL 없음");
   return items.slice(0, 4);
@@ -1134,7 +1134,7 @@ function describeRequestSignals(content, attachments = []) {
   }
   if (detectArtifactRequest(text)) signals.push("산출물 생성");
   if (shouldUseCompanyDocumentContext(text)) signals.push("회사 문서 조회");
-  if (shouldAutoCollectOfficialDocs(text)) signals.push("공식 문서 확인");
+  if (shouldAutoUseOfficialDocumentation(text)) signals.push("공식 문서 확인");
   if (shouldAutoUseWebSearch(text)) signals.push("외부 검색");
   if (/(설명|알려|자세히|개념|원리|차이|비교|왜|어떻게|방법|구조|흐름)/i.test(text)) signals.push("개념 설명");
   if (/(코드|구현|개발|수정|버그|테스트|리팩터|api|컴포넌트)/i.test(text)) signals.push("기술 답변");
@@ -3070,9 +3070,25 @@ function hasStrongCompanyDocumentMatch(text, profile = buildCompanyDocumentRouti
 function shouldProbeCompanyDocuments(text, profile = buildCompanyDocumentRoutingProfile(text)) {
   if (!store.listCompanyDocuments().length) return false;
   if (shouldUseCompanyDocumentContext(text)) return true;
+  if (shouldPreferExternalContextOverCompanyDocuments(text)) return false;
   if (!profile.anchorTerms.length) return false;
   const hasDistinctiveAnchor = profile.anchorTerms.some((term) => /[0-9a-zA-Z]/.test(term) || /[가-힣]{4,}/.test(term));
   return profile.hasQuestionIntent || profile.anchorTerms.length >= 3 || hasDistinctiveAnchor;
+}
+
+function shouldPreferExternalContextOverCompanyDocuments(text) {
+  const value = String(text || "");
+  if (!value.trim()) return false;
+  if (shouldUseCompanyDocumentContext(value)) return false;
+
+  const hasExplicitExternalSearch = /(웹\s*검색|검색해|찾아줘|찾아봐|조사해|조사해봐|리서치|브라우징|인터넷)/i.test(value);
+  const hasFreshnessOrMarketSignal = /(최신|최근|동향|트렌드|뉴스|발표|출시|릴리즈|업데이트|가격|요금|시장|업계|벤치마크|순위|비교)/i.test(value);
+  const hasDocumentationSignal = /(공식\s*문서|공식문서|docs?|documentation|reference|레퍼런스|api\s*문서)/i.test(value);
+  const hasKnownExternalTechSignal =
+    findOfficialDocumentationHints(value).length > 0 ||
+    /\b(ai|llm|gpt|openai|anthropic|claude|gemini|google|meta|microsoft|model|models?)\b/i.test(value);
+
+  return hasDocumentationSignal || hasExplicitExternalSearch || (shouldAutoUseWebSearch(value) && (hasFreshnessOrMarketSignal || hasKnownExternalTechSignal));
 }
 
 function filterCompanyDocumentResultsForCurrentQuery(results = [], currentText = "", options = {}) {
