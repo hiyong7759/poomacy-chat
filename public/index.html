@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Poomacy Chat</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <section id="authScreen" class="auth-screen" hidden>
+      <form id="authForm" class="auth-panel">
+        <div class="brand-row">
+          <div class="brand-mark">P</div>
+          <div>
+            <h1>Poomacy Chat</h1>
+            <p id="authSubtitle">로그인</p>
+          </div>
+        </div>
+        <label>
+          <span>이름</span>
+          <input id="nameInput" name="name" autocomplete="name">
+        </label>
+        <label>
+          <span>이메일 또는 아이디</span>
+          <input id="emailInput" name="email" type="text" inputmode="email" autocomplete="email" placeholder="name 또는 name@deonaeun.com" required>
+        </label>
+        <label>
+          <span>비밀번호</span>
+          <input id="passwordInput" name="password" type="password" autocomplete="current-password" minlength="8" required>
+        </label>
+        <label id="bootstrapTokenLabel" hidden>
+          <span>초기 설정 토큰</span>
+          <input id="bootstrapTokenInput" name="bootstrapToken" type="password" autocomplete="off">
+        </label>
+        <button class="primary-button" type="submit">계속</button>
+        <p id="authError" class="error-text"></p>
+      </form>
+    </section>
+
+    <main id="appShell" class="app-shell" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <div class="brand-mark">P</div>
+          <div>
+            <strong>Poomacy Chat</strong>
+            <small id="modelLabel">Codex</small>
+          </div>
+        </div>
+        <button id="newChatButton" class="new-chat-button" type="button">+ 새 대화</button>
+        <label class="conversation-search">
+          <span class="sr-only">대화 검색</span>
+          <input id="conversationSearchInput" type="search" placeholder="대화 검색" autocomplete="off">
+        </label>
+        <div class="conversation-filters">
+          <input id="conversationDateFrom" type="date" aria-label="검색 시작일">
+          <input id="conversationDateTo" type="date" aria-label="검색 종료일">
+          <label><input id="conversationBookmarkFilter" type="checkbox"> 북마크</label>
+        </div>
+        <nav id="conversationList" class="conversation-list" aria-label="대화 목록"></nav>
+        <div class="sidebar-foot">
+          <button id="documentLibraryButton" class="ghost-button" type="button" hidden>문서 관리</button>
+          <button id="accountButton" class="ghost-button" type="button">내 계정</button>
+          <button id="adminButton" class="ghost-button" type="button" hidden>관리자</button>
+          <button id="logoutButton" class="ghost-button" type="button">로그아웃</button>
+          <span id="userLabel"></span>
+        </div>
+      </aside>
+
+      <section class="chat-panel">
+        <header class="chat-header">
+          <div>
+            <input id="titleInput" class="title-input" value="새 대화" maxlength="80">
+            <p id="statusLine">대기 중</p>
+          </div>
+          <div class="chat-header-actions">
+            <button id="copyConversationButton" class="ghost-button" type="button">전체 복사</button>
+            <button id="bookmarkConversationButton" class="ghost-button" type="button">북마크</button>
+            <button id="deleteChatButton" class="danger-button" type="button">삭제</button>
+          </div>
+        </header>
+
+        <section id="messages" class="messages" aria-live="polite"></section>
+
+        <form id="composer" class="composer">
+          <div class="artifact-presets" aria-label="아티팩트 생성">
+            <button id="intelligenceButton" class="artifact-preset-button intelligence-button" type="button" aria-expanded="false">
+              인텔리전스 <span id="selectedModelLabel">기본</span>
+            </button>
+            <button id="artifactDeckButton" class="artifact-preset-button" type="button">HTML 발표자료</button>
+            <button id="artifactPageButton" class="artifact-preset-button" type="button">HTML 페이지</button>
+            <button id="artifactDocButton" class="artifact-preset-button" type="button">MD 문서</button>
+          </div>
+          <section id="intelligencePanel" class="intelligence-panel" hidden>
+            <div class="intelligence-panel-head">
+              <h2>인텔리전스</h2>
+              <button id="closeIntelligenceButton" class="icon-button" type="button" aria-label="인텔리전스 닫기">×</button>
+            </div>
+            <div class="intelligence-setting-row">
+              <div>
+                <strong>모델</strong>
+                <small id="selectedModelDescription">모든 채팅</small>
+              </div>
+              <strong id="selectedModelValue">기본</strong>
+            </div>
+            <div id="modelPresetList" class="model-preset-list" role="listbox" aria-label="모델 선택"></div>
+          </section>
+          <div id="attachmentTray" class="attachment-tray" hidden></div>
+          <textarea id="messageInput" rows="1" placeholder="메시지를 입력하세요"></textarea>
+          <div class="composer-actions">
+            <input id="fileInput" type="file" multiple hidden
+              accept=".txt,.md,.markdown,.json,.csv,.log,.js,.ts,.tsx,.jsx,.css,.html,.xml,.yml,.yaml,.py,.java,.go,.rs,.c,.cpp,.h,.sql,.pdf,.xlsx,text/*,application/json,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/png,image/jpeg,image/webp,image/gif">
+            <button id="attachButton" class="icon-button" type="button" aria-label="파일 첨부">+</button>
+            <button id="stopButton" class="icon-button stop-button" type="button" aria-label="중지" hidden>■</button>
+            <button id="sendButton" class="send-button" type="submit" aria-label="전송">↑</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <section id="documentPanel" class="admin-panel document-panel" hidden>
+      <div class="admin-header">
+        <h2>문서 관리</h2>
+        <button id="closeDocumentButton" class="ghost-button" type="button">닫기</button>
+      </div>
+      <form id="companyDocumentForm" class="document-upload-form">
+        <label>
+          <span>문서 업로드</span>
+          <input id="companyDocumentFileInput" type="file" multiple
+            accept=".txt,.md,.markdown,.json,.csv,.log,.html,.xml,.yml,.yaml,.sql,.pdf,.xlsx,text/*,application/json,text/csv,application/pdf,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        </label>
+        <button class="primary-button" type="submit">업로드</button>
+        <p id="companyDocumentMessage" class="status-text document-message" aria-live="polite"></p>
+      </form>
+      <div class="document-search">
+        <label>
+          <span class="sr-only">회사 문서 검색</span>
+          <input id="companyDocumentSearchInput" type="search" placeholder="문서 검색: 취업규칙 휴가" autocomplete="off">
+        </label>
+        <button id="companyDocumentSearchButton" class="ghost-button" type="button">검색</button>
+      </div>
+      <div id="companyDocumentResults" class="document-results"></div>
+      <div class="admin-section document-list-section">
+        <h3>등록 문서</h3>
+        <div id="companyDocumentList" class="user-list document-list"></div>
+      </div>
+    </section>
+
+    <section id="adminPanel" class="admin-panel" hidden>
+      <div class="admin-header">
+        <h2>관리자</h2>
+        <button id="closeAdminButton" class="ghost-button" type="button">닫기</button>
+      </div>
+      <form id="userForm" class="user-form">
+        <input name="name" placeholder="이름">
+        <input name="email" type="email" placeholder="이메일" required>
+        <input name="password" type="password" placeholder="초기 비밀번호(8자 이상)" minlength="8" required>
+        <select name="role">
+          <option value="user">사용자</option>
+          <option value="admin">관리자</option>
+        </select>
+        <button class="primary-button" type="submit">추가</button>
+        <p id="userFormMessage" class="status-text user-form-message" aria-live="polite"></p>
+      </form>
+      <div class="admin-section">
+        <h3>운영 현황</h3>
+        <div id="adminStats" class="stats-grid"></div>
+      </div>
+      <div class="admin-section">
+        <h3>피드백</h3>
+        <div id="feedbackList" class="feedback-list"></div>
+      </div>
+      <div class="admin-section">
+        <h3>사용자 및 데이터</h3>
+        <div id="userList" class="user-list"></div>
+      </div>
+    </section>
+
+    <section id="accountPanel" class="admin-panel" hidden>
+      <div class="admin-header">
+        <h2>내 계정</h2>
+        <button id="closeAccountButton" class="ghost-button" type="button">닫기</button>
+      </div>
+      <form id="passwordForm" class="password-form">
+        <label>
+          <span>현재 비밀번호</span>
+          <input name="currentPassword" type="password" autocomplete="current-password" required>
+        </label>
+        <label>
+          <span>새 비밀번호</span>
+          <input name="newPassword" type="password" autocomplete="new-password" minlength="8" required>
+        </label>
+        <button class="primary-button" type="submit">변경</button>
+        <p id="passwordMessage" class="status-text"></p>
+      </form>
+    </section>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

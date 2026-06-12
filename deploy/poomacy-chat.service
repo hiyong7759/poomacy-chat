@@ -1,0 +1,21 @@
+[Unit]
+Description=Poomacy Chat
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=codexbot
+Group=codexbot
+WorkingDirectory=/opt/poomacy-chat
+EnvironmentFile=/opt/poomacy-chat/.env
+Environment=NODE_ENV=production
+Environment=PATH=/home/codexbot/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=5
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

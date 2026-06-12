@@ -1,0 +1,7 @@
+tunnel: poomacy-chat
+credentials-file: /home/codexbot/.cloudflared/<TUNNEL_ID>.json
+
+ingress:
+  - hostname: chat.example.com
+    service: http://127.0.0.1:3030
+  - service: http_status:404

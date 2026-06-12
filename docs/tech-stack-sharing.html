@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Poomacy Chat 기술 스택 학습 공유회</title>
+    <style>
+      :root {
+        --bg: #f6f8fb;
+        --ink: #16202a;
+        --muted: #5b6878;
+        --line: #dce3ec;
+        --paper: #ffffff;
+        --paper-soft: #f0f5f9;
+        --orange: #ff752d;
+        --green: #10a37f;
+        --blue: #2563eb;
+        --violet: #6d5dfc;
+        --yellow: #f4b740;
+        --shadow: 0 24px 70px rgba(22, 32, 42, 0.16);
+        color-scheme: light;
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Noto Sans KR",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background:
+          linear-gradient(135deg, rgba(255, 117, 45, 0.08), transparent 34%),
+          linear-gradient(315deg, rgba(16, 163, 127, 0.08), transparent 32%),
+          var(--bg);
+        color: var(--ink);
+      }
+
+      a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      button {
+        font: inherit;
+      }
+
+      .deck-shell {
+        min-height: 100vh;
+        padding: 18px;
+      }
+
+      .deck {
+        position: relative;
+        width: min(1180px, 100%);
+        margin: 0 auto;
+      }
+
+      .slide {
+        display: none;
+        min-height: calc(100vh - 104px);
+        padding: clamp(26px, 4vw, 56px);
+        border: 1px solid rgba(220, 227, 236, 0.9);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.94);
+        box-shadow: var(--shadow);
+      }
+
+      .slide.is-active {
+        display: grid;
+        align-content: stretch;
+      }
+
+      .slide-cover {
+        grid-template-rows: 1fr auto;
+        overflow: hidden;
+      }
+
+      .cover-grid,
+      .two-col,
+      .stack-grid,
+      .flow-grid,
+      .resource-grid {
+        display: grid;
+        gap: 22px;
+      }
+
+      .cover-grid {
+        grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+        align-items: center;
+      }
+
+      .two-col {
+        grid-template-columns: minmax(0, 0.95fr) minmax(280px, 1.05fr);
+        align-items: start;
+      }
+
+      .stack-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .flow-grid {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+
+      .resource-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: fit-content;
+        margin-bottom: 18px;
+        padding: 7px 10px;
+        border: 1px solid rgba(255, 117, 45, 0.28);
+        border-radius: 999px;
+        background: rgba(255, 117, 45, 0.1);
+        color: #9c3e0e;
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--orange);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        max-width: 820px;
+        font-size: clamp(42px, 6.6vw, 78px);
+        line-height: 0.98;
+        letter-spacing: 0;
+      }
+
+      h2 {
+        max-width: 900px;
+        font-size: clamp(30px, 4vw, 54px);
+        line-height: 1.05;
+        letter-spacing: 0;
+      }
+
+      h3 {
+        font-size: 18px;
+        line-height: 1.3;
+      }
+
+      .lead {
+        max-width: 800px;
+        margin-top: 20px;
+        color: var(--muted);
+        font-size: clamp(18px, 2vw, 24px);
+        line-height: 1.55;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .plain-list,
+      .compact-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .plain-list {
+        display: grid;
+        gap: 14px;
+      }
+
+      .plain-list li {
+        position: relative;
+        padding-left: 28px;
+        color: var(--ink);
+        font-size: clamp(17px, 1.8vw, 22px);
+        line-height: 1.45;
+      }
+
+      .plain-list li::before {
+        position: absolute;
+        top: 0.66em;
+        left: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--green);
+        content: "";
+      }
+
+      .compact-list {
+        display: grid;
+        gap: 10px;
+      }
+
+      .compact-list li {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .panel,
+      .note,
+      .mini-card,
+      .resource-card,
+      .timeline-row,
+      .code-box {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+      }
+
+      .panel {
+        padding: 22px;
+      }
+
+      .note {
+        padding: 18px;
+        background: var(--paper-soft);
+      }
+
+      .note strong,
+      .panel strong {
+        color: var(--ink);
+      }
+
+      .note p,
+      .panel p {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .mini-card {
+        min-height: 150px;
+        padding: 18px;
+      }
+
+      .mini-card h3 {
+        margin-bottom: 10px;
+      }
+
+      .mini-card p {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .tag {
+        display: inline-flex;
+        min-height: 30px;
+        align-items: center;
+        border-radius: 999px;
+        padding: 0 10px;
+        background: #eaf1f7;
+        color: #314155;
+        font-size: 13px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .tag.orange {
+        background: rgba(255, 117, 45, 0.13);
+        color: #9c3e0e;
+      }
+
+      .tag.green {
+        background: rgba(16, 163, 127, 0.13);
+        color: #0c6f58;
+      }
+
+      .tag.blue {
+        background: rgba(37, 99, 235, 0.11);
+        color: #1d4ed8;
+      }
+
+      .tag.violet {
+        background: rgba(109, 93, 252, 0.12);
+        color: #5342e5;
+      }
+
+      .time-pill {
+        display: inline-flex;
+        align-items: center;
+        min-height: 30px;
+        border-radius: 999px;
+        padding: 0 10px;
+        background: rgba(22, 32, 42, 0.08);
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 30px;
+      }
+
+      .stat {
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+      }
+
+      .stat strong {
+        display: block;
+        color: var(--orange);
+        font-size: 28px;
+        line-height: 1;
+      }
+
+      .stat span {
+        display: block;
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .architecture {
+        display: grid;
+        gap: 12px;
+        margin-top: 20px;
+      }
+
+      .arch-row {
+        display: grid;
+        grid-template-columns: 160px minmax(0, 1fr);
+        gap: 12px;
+        align-items: stretch;
+      }
+
+      .arch-label,
+      .arch-body {
+        border-radius: 8px;
+        padding: 16px;
+      }
+
+      .arch-label {
+        display: grid;
+        place-items: center;
+        background: #16202a;
+        color: #fff;
+        font-weight: 900;
+        text-align: center;
+      }
+
+      .arch-body {
+        border: 1px solid var(--line);
+        background: var(--paper);
+      }
+
+      .arch-body strong {
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .arch-body span {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .flow-step {
+        position: relative;
+        min-height: 170px;
+        padding: 18px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+      }
+
+      .flow-step::after {
+        position: absolute;
+        top: 50%;
+        right: -18px;
+        width: 26px;
+        height: 2px;
+        background: var(--line);
+        content: "";
+      }
+
+      .flow-step:last-child::after {
+        content: none;
+      }
+
+      .flow-step strong {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        margin-bottom: 14px;
+        border-radius: 50%;
+        background: var(--green);
+        color: #fff;
+      }
+
+      .flow-step h3 {
+        margin-bottom: 8px;
+      }
+
+      .flow-step p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .timeline {
+        display: grid;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .timeline-row {
+        display: grid;
+        grid-template-columns: 92px minmax(0, 1fr);
+        gap: 14px;
+        align-items: center;
+        padding: 14px;
+      }
+
+      .timeline-row .time {
+        color: var(--orange);
+        font-weight: 900;
+      }
+
+      .timeline-row p {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .code-box {
+        overflow: auto;
+        margin-top: 18px;
+        padding: 16px;
+        background: #0e1726;
+        color: #dbeafe;
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        font-size: 14px;
+        line-height: 1.55;
+      }
+
+      .code-box code {
+        white-space: pre;
+      }
+
+      .callout {
+        margin-top: 20px;
+        border-left: 5px solid var(--orange);
+        padding: 16px 18px;
+        border-radius: 8px;
+        background: rgba(255, 117, 45, 0.1);
+      }
+
+      .callout p {
+        color: #7b3410;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .source-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .source-list li {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .resource-card {
+        padding: 18px;
+      }
+
+      .resource-card h3 {
+        margin-bottom: 10px;
+      }
+
+      .resource-card p {
+        margin-bottom: 12px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .resource-card ul {
+        display: grid;
+        gap: 7px;
+        margin: 0;
+        padding-left: 18px;
+      }
+
+      .resource-card li {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.45;
+      }
+
+      .appendix {
+        width: min(1180px, 100%);
+        margin: 28px auto 90px;
+        padding: clamp(24px, 4vw, 42px);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: var(--shadow);
+      }
+
+      .appendix h2 {
+        font-size: clamp(28px, 3vw, 42px);
+      }
+
+      .appendix .lead {
+        font-size: 18px;
+      }
+
+      .appendix-section {
+        margin-top: 32px;
+      }
+
+      .appendix-section h3 {
+        margin-bottom: 14px;
+        font-size: 22px;
+      }
+
+      .matrix {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--paper);
+      }
+
+      .matrix th,
+      .matrix td {
+        padding: 14px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+
+      .matrix th {
+        background: #edf3f8;
+        color: #314155;
+        font-size: 14px;
+      }
+
+      .matrix td {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .matrix tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .controls {
+        position: sticky;
+        bottom: 14px;
+        z-index: 10;
+        display: flex;
+        width: min(1180px, calc(100% - 36px));
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 14px auto 0;
+        padding: 10px;
+        border: 1px solid rgba(220, 227, 236, 0.95);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.9);
+        box-shadow: 0 14px 42px rgba(22, 32, 42, 0.14);
+        backdrop-filter: blur(12px);
+      }
+
+      .control-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .nav-button {
+        min-height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 0 14px;
+        background: var(--paper);
+        color: var(--ink);
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .nav-button.primary {
+        border-color: transparent;
+        background: var(--orange);
+        color: #fff;
+      }
+
+      .nav-button:disabled {
+        cursor: not-allowed;
+        opacity: 0.48;
+      }
+
+      .slide-counter {
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .progress {
+        flex: 1;
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #e7edf4;
+      }
+
+      .progress-bar {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--orange), var(--green), var(--blue));
+      }
+
+      .print-hint {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 920px) {
+        .cover-grid,
+        .two-col,
+        .resource-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .stack-grid,
+        .flow-grid,
+        .stat-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .flow-step::after {
+          content: none;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .deck-shell {
+          padding: 10px;
+        }
+
+        .slide {
+          min-height: calc(100vh - 92px);
+          padding: 22px;
+        }
+
+        .stack-grid,
+        .flow-grid,
+        .stat-strip {
+          grid-template-columns: 1fr;
+        }
+
+        .arch-row,
+        .timeline-row {
+          grid-template-columns: 1fr;
+        }
+
+        .controls {
+          width: calc(100% - 20px);
+          flex-wrap: wrap;
+        }
+
+        .progress {
+          order: -1;
+          flex-basis: 100%;
+        }
+
+        .print-hint {
+          display: none;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        .deck-shell {
+          padding: 0;
+        }
+
+        .slide {
+          display: grid !important;
+          min-height: auto;
+          page-break-after: always;
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+        }
+
+        .controls {
+          display: none;
+        }
+
+        .appendix {
+          border: 0;
+          border-radius: 0;
+          box-shadow: none;
+          page-break-before: always;
+        }
+
+        a {
+          color: #16202a;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="deck-shell" aria-label="Poomacy Chat 기술 스택 발표자료">
+      <div class="deck">
+        <section class="slide slide-cover is-active" data-title="cover">
+          <div class="cover-grid">
+            <div>
+              <div class="eyebrow"><span class="dot"></span>10분 학습 공유회</div>
+              <h1>Poomacy Chat 기술 스택 한 번에 이해하기</h1>
+              <p class="lead">
+                현재 프로젝트가 어떤 기술로 구성되어 있고, 왜 이 조합을 선택했는지,
+                앞으로 무엇을 더 학습하면 좋은지까지 이어서 보는 발표자료입니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag orange">Node.js 내장 HTTP</span>
+                <span class="tag green">Codex app-server</span>
+                <span class="tag blue">Vanilla Web</span>
+                <span class="tag violet">JSON 파일 저장소</span>
+              </div>
+            </div>
+            <div class="panel">
+              <h3>프로젝트 한 문장</h3>
+              <p style="margin-top: 10px;">
+                25명 규모의 사내 ChatGPT형 챗봇 MVP입니다. 브라우저 UI는 정적 HTML/CSS/JS로 제공하고,
+                모델 응답은 서버가 재사용하는 `codex app-server --stdio` 프로세스와 JSON-RPC로 연결합니다.
+              </p>
+              <div class="callout">
+                <p>
+                  핵심 방향은 의존성 최소화, 로컬 운영 가능성, 외부 API 키를 직접 요구하지 않는 기본 흐름,
+                  실패 시 graceful degradation입니다.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="stat-strip" aria-label="발표 핵심 지표">
+            <div class="stat"><strong>10분</strong><span>핵심 구조 중심 발표</span></div>
+            <div class="stat"><strong>1개</strong><span>Node 서버 프로세스</span></div>
+            <div class="stat"><strong>0개</strong><span>프론트 빌드 도구 필수값</span></div>
+            <div class="stat"><strong>JSON</strong><span>사용자, 세션, 대화 저장</span></div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="structure">
+          <div>
+            <div class="eyebrow"><span class="dot"></span>자료 구조</div>
+            <h2>먼저 큰 그림을 보고, 각 기술은 역할 기준으로 묶습니다</h2>
+            <p class="lead">
+              10분 안에 모든 문법을 설명하는 대신, 청자가 이후에 직접 검색할 수 있는 지도와 검색어를 남기는 방식입니다.
+            </p>
+          </div>
+          <div class="timeline">
+            <div class="timeline-row">
+              <span class="time">0:00</span>
+              <p><strong>문제 정의</strong> 사내 챗봇 MVP가 풀려는 문제와 스택 선택 기준</p>
+            </div>
+            <div class="timeline-row">
+              <span class="time">1:30</span>
+              <p><strong>전체 구조</strong> 브라우저, Node 서버, Codex app-server, JSON 저장소의 책임 분리</p>
+            </div>
+            <div class="timeline-row">
+              <span class="time">3:30</span>
+              <p><strong>요청 흐름</strong> 메시지 저장, 자동 컨텍스트 수집, JSON-RPC, SSE 스트리밍</p>
+            </div>
+            <div class="timeline-row">
+              <span class="time">6:30</span>
+              <p><strong>운영 관점</strong> 인증, 보안 헤더, 문서 검색, 배포, 백업</p>
+            </div>
+            <div class="timeline-row">
+              <span class="time">9:00</span>
+              <p><strong>학습 경로</strong> 공식 문서와 검색 키워드로 후속 학습 방향 제시</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="principles">
+          <div class="two-col">
+            <div>
+              <div class="eyebrow"><span class="dot"></span>스택 선택 기준</div>
+              <h2>MVP답게 작게 시작하되, 운영에서 꼭 필요한 경계는 둡니다</h2>
+              <ul class="plain-list" style="margin-top: 26px;">
+                <li>프레임워크와 인프라 의존성을 줄여 설치, 배포, 장애 지점을 단순화합니다.</li>
+                <li>Codex CLI/app-server를 사용해 API 키 직접 관리 없이 모델 응답을 연결합니다.</li>
+                <li>회사 문서, 첨부, 웹 검색은 선택적으로 붙이고 실패해도 기본 흐름이 무너지지 않게 둡니다.</li>
+              </ul>
+            </div>
+            <div class="note">
+              <h3>맥락 노트</h3>
+              <p style="margin-top: 10px;">
+                이 프로젝트의 핵심 판단은 "사내 파일럿 규모에서는 복잡한 서비스 분산보다 운영자가 이해할 수 있는
+                단일 Node 앱이 더 빠르고 안전하다"입니다. 대신 인증, 세션, 권한, rate limit, CSP,
+                백업 대상 같은 운영 경계는 MVP라도 코드에 포함되어 있습니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">MVP</span>
+                <span class="tag">의존성 최소화</span>
+                <span class="tag">로컬 우선</span>
+                <span class="tag">선택 기능</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="map">
+          <div>
+            <div class="eyebrow"><span class="dot"></span>전체 스택 지도</div>
+            <h2>기술 이름보다 중요한 것은 각 레이어의 책임입니다</h2>
+          </div>
+          <div class="architecture" aria-label="프로젝트 레이어 구조">
+            <div class="arch-row">
+              <div class="arch-label">Browser UI</div>
+              <div class="arch-body">
+                <strong>HTML, CSS, Vanilla JavaScript</strong>
+                <span>대화 목록, 메시지 렌더링, 첨부, 모델 프리셋, 관리자 화면, Fetch 기반 SSE 스트림 파싱을 담당합니다.</span>
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Node Server</div>
+              <div class="arch-body">
+                <strong>Node.js 내장 `http`, `fs`, `crypto`, `child_process`</strong>
+                <span>정적 파일 제공, API 라우팅, 인증/세션, JSON 저장, 보안 헤더, rate limit, 자동 컨텍스트 수집을 담당합니다.</span>
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">AI Bridge</div>
+              <div class="arch-body">
+                <strong>Codex CLI `app-server --stdio`, JSON-RPC, thread/turn</strong>
+                <span>서버가 장기 실행 자식 프로세스를 유지하고, 사용자 요청을 Codex thread/turn으로 전달한 뒤 이벤트를 브라우저로 중계합니다.</span>
+              </div>
+            </div>
+            <div class="arch-row">
+              <div class="arch-label">Local Data</div>
+              <div class="arch-body">
+                <strong>JSON 파일, PDF.js, 로컬 문서 색인</strong>
+                <span>사용자, 세션, 대화, 피드백, 회사 문서를 `data/` 아래에 저장하고 문서 조각 검색으로 답변 컨텍스트를 보강합니다.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="flow">
+          <div>
+            <div class="eyebrow"><span class="dot"></span>요청 흐름</div>
+            <h2>사용자 메시지는 저장, 보강, 전달, 스트리밍, 재저장의 과정을 거칩니다</h2>
+          </div>
+          <div class="flow-grid" style="margin-top: 28px;">
+            <div class="flow-step">
+              <strong>1</strong>
+              <h3>POST 메시지</h3>
+              <p>브라우저가 `/api/conversations/:id/messages`로 본문과 첨부를 보냅니다.</p>
+            </div>
+            <div class="flow-step">
+              <strong>2</strong>
+              <h3>로컬 저장</h3>
+              <p>서버가 사용자 메시지를 JSON 저장소에 먼저 기록하고 대화 잠금을 겁니다.</p>
+            </div>
+            <div class="flow-step">
+              <strong>3</strong>
+              <h3>컨텍스트 보강</h3>
+              <p>회사 문서, 공식 문서, URL 요약, 아티팩트 지침을 필요한 경우에만 붙입니다.</p>
+            </div>
+            <div class="flow-step">
+              <strong>4</strong>
+              <h3>Codex turn</h3>
+              <p>`thread/start` 또는 `thread/resume` 후 `turn/start`로 Codex app-server에 전달합니다.</p>
+            </div>
+            <div class="flow-step">
+              <strong>5</strong>
+              <h3>SSE 중계</h3>
+              <p>Codex 이벤트를 `text/event-stream`으로 브라우저에 보내고 최종 답변을 저장합니다.</p>
+            </div>
+          </div>
+          <div class="code-box" aria-label="요청 흐름 요약 코드">
+            <code>Browser fetch() -> Node API -> local JSON store -> Codex JSON-RPC -> SSE stream -> final assistant message</code>
+          </div>
+        </section>
+
+        <section class="slide" data-title="backend">
+          <div class="two-col">
+            <div>
+              <div class="eyebrow"><span class="dot"></span>백엔드</div>
+              <h2>Express 없이 Node.js 내장 모듈로 서버를 직접 구성합니다</h2>
+              <ul class="plain-list" style="margin-top: 26px;">
+                <li>`http.createServer`가 API와 정적 파일 요청을 분기합니다.</li>
+                <li>`crypto`는 PBKDF2 비밀번호 해시, 세션 토큰, 서명 검증에 쓰입니다.</li>
+                <li>`child_process.spawn`과 `readline`은 Codex app-server와 JSONL로 통신합니다.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="panel">
+                <h3>얻는 것</h3>
+                <ul class="compact-list" style="margin-top: 12px;">
+                  <li>설치해야 할 런타임과 패키지가 적습니다.</li>
+                  <li>라우팅, 쿠키, 헤더, 스트리밍이 어떻게 동작하는지 코드에서 바로 보입니다.</li>
+                  <li>작은 파일럿에서는 프레임워크 규칙보다 운영 단순성이 더 큽니다.</li>
+                </ul>
+              </div>
+              <div class="panel" style="margin-top: 14px;">
+                <h3>감수하는 것</h3>
+                <ul class="compact-list" style="margin-top: 12px;">
+                  <li>라우터, 미들웨어, 입력 검증을 직접 관리해야 합니다.</li>
+                  <li>기능이 커지면 모듈 경계와 테스트를 더 엄격하게 나눠야 합니다.</li>
+                  <li>운영 규모가 커지면 DB, 관찰성, 감사 로그 전환이 필요합니다.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="frontend">
+          <div class="two-col">
+            <div>
+              <div class="eyebrow"><span class="dot"></span>프론트엔드</div>
+              <h2>정적 HTML/CSS/JS지만, 앱다운 상호작용은 충분히 구현합니다</h2>
+              <ul class="plain-list" style="margin-top: 26px;">
+                <li>빌드 도구 없이 `public/index.html`, `public/styles.css`, `public/app.js`를 그대로 제공합니다.</li>
+                <li>대화 상태, 첨부, 관리자 패널, 회사 문서 검색, 아티팩트 다운로드를 브라우저 JS가 제어합니다.</li>
+                <li>SSE는 `EventSource` 대신 `fetch()` 응답 스트림을 직접 읽어 POST 요청과 abort 제어를 함께 처리합니다.</li>
+              </ul>
+            </div>
+            <div class="note">
+              <h3>핵심 개념</h3>
+              <p style="margin-top: 10px;">
+                일반적인 SSE 예제는 `EventSource`를 많이 쓰지만, 이 앱은 메시지 본문을 POST로 보내고 중간에 중지해야 합니다.
+                그래서 `fetch`, `AbortController`, `ReadableStream.getReader()`, `TextDecoder` 조합으로
+                `event:`와 `data:` 라인을 직접 파싱합니다.
+              </p>
+              <div class="code-box">
+                <code>fetch(POST) + AbortController
+response.body.getReader()
+parse "event:" / "data:" blocks</code>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="codex">
+          <div class="two-col">
+            <div>
+              <div class="eyebrow"><span class="dot"></span>Codex 통합</div>
+              <h2>이 프로젝트의 AI 백엔드는 API 호출 함수가 아니라 장기 실행 프로세스입니다</h2>
+              <ul class="plain-list" style="margin-top: 26px;">
+                <li>서버 시작 후 필요할 때 `codex app-server --stdio` 자식 프로세스를 띄우거나 재사용합니다.</li>
+                <li>대화는 Codex thread, 사용자 요청은 turn으로 매핑됩니다.</li>
+                <li>동시 실행은 `CODEX_MAX_CONCURRENT`와 대화별 잠금으로 제한합니다.</li>
+              </ul>
+            </div>
+            <div>
+              <div class="panel">
+                <h3>JSON-RPC 생명주기</h3>
+                <div class="code-box">
+                  <code>initialize -> initialized
+thread/start or thread/resume
+turn/start
+item/agentMessage/delta ...
+turn/completed</code>
+                </div>
+              </div>
+              <div class="callout">
+                <p>
+                  발표 포인트: OpenAI API 키를 앱 코드가 직접 보유하는 구조가 아니라, 서버 계정의 Codex CLI 로그인과
+                  app-server 프로토콜을 활용하는 구조입니다. 다만 실제 모델 응답에는 Codex CLI 사용 가능 상태가 필요합니다.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="documents">
+          <div>
+            <div class="eyebrow"><span class="dot"></span>데이터와 문서 검색</div>
+            <h2>DB 없이 시작하지만, 사내 문서 활용을 위해 로컬 색인을 갖습니다</h2>
+          </div>
+          <div class="stack-grid" style="margin-top: 28px;">
+            <div class="mini-card">
+              <h3>JSON 파일 저장</h3>
+              <p>`users.json`, `sessions.json`, `conversations.json`, `feedback.json`, `company-documents.json`로 MVP 데이터를 관리합니다.</p>
+            </div>
+            <div class="mini-card">
+              <h3>첨부 처리</h3>
+              <p>텍스트, CSV, PDF, XLSX, 이미지를 제한 크기 안에서 받아 Codex 입력 또는 로컬 검색 컨텍스트로 변환합니다.</p>
+            </div>
+            <div class="mini-card">
+              <h3>PDF.js 우선</h3>
+              <p>PDF 텍스트 추출은 `pdfjs-dist`를 먼저 사용하고 실패하면 내장 추출기로 fallback합니다.</p>
+            </div>
+            <div class="mini-card">
+              <h3>하이브리드 검색</h3>
+              <p>정확 일치, 키워드 점수, 로컬 n-gram 유사도, 표 필드 매칭을 섞어 회사 문서 조각을 찾습니다.</p>
+            </div>
+            <div class="mini-card">
+              <h3>컨텍스트 주입</h3>
+              <p>질문이 회사 규정, 절차, 혜택, 표 검색 성격이면 관련 문서 조각을 모델 입력 앞에 붙입니다.</p>
+            </div>
+            <div class="mini-card">
+              <h3>확장 지점</h3>
+              <p>운영 규모가 커지면 PostgreSQL, Qdrant, LanceDB 같은 저장소를 선택 기능으로 붙일 수 있습니다.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="security">
+          <div class="two-col">
+            <div>
+              <div class="eyebrow"><span class="dot"></span>보안과 운영</div>
+              <h2>작은 MVP라도 노출 경계, 세션, 백업은 설계 대상입니다</h2>
+              <ul class="plain-list" style="margin-top: 26px;">
+                <li>세션 쿠키는 `HttpOnly`, `SameSite=Lax`, HTTPS 환경에서는 `Secure`를 붙입니다.</li>
+                <li>CSP, Referrer-Policy, X-Content-Type-Options, X-Frame-Options로 기본 브라우저 방어선을 둡니다.</li>
+                <li>운영 배포는 `127.0.0.1:3030`에 앱을 묶고, HTTPS는 터널, VPN, 리버스 프록시가 담당합니다.</li>
+              </ul>
+            </div>
+            <div class="panel">
+              <h3>운영 체크리스트</h3>
+              <ul class="compact-list" style="margin-top: 12px;">
+                <li>`SESSION_SECRET`은 운영에서 필수이며 충분히 긴 랜덤 값을 사용합니다.</li>
+                <li>`BOOTSTRAP_TOKEN`은 첫 관리자 생성이 외부 경로에서 열릴 때 보호 장치가 됩니다.</li>
+                <li>`data/`는 사용자, 세션, 대화, 회사 문서를 담으므로 권한과 백업 정책이 중요합니다.</li>
+                <li>Ubuntu는 `systemd`, macOS는 `launchd`로 재부팅 후 자동 실행을 구성합니다.</li>
+                <li>Cloudflare Tunnel은 선택 기능이며, 회사 정책에 따라 VPN 또는 리버스 프록시로 대체할 수 있습니다.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="slide" data-title="testing">
+          <div>
+            <div class="eyebrow"><span class="dot"></span>검증과 품질</div>
+            <h2>테스트는 거창하지 않지만, 핵심 위험을 찌르는 방식입니다</h2>
+            <p class="lead">
+              현재 스크립트는 구문 검사와 smoke test 중심입니다. 작은 MVP에서는 빠르게 돌고 실패 지점이 분명한 검증이
+              큰 힘을 냅니다.
+            </p>
+          </div>
+          <div class="stack-grid" style="margin-top: 28px;">
+            <div class="mini-card">
+              <h3>`npm run check`</h3>
+              <p>Node 구문 검사와 클라이언트 전역 변수 점검을 실행합니다.</p>
+            </div>
+            <div class="mini-card">
+              <h3>`scripts/smoke-test.js`</h3>
+              <p>사용자, 세션, 대화, 피드백, 문서 검색, 링크 sanitize 같은 핵심 동작을 확인합니다.</p>
+            </div>
+            <div class="mini-card">
+              <h3>`scripts/pdf-extraction-smoke.js`</h3>
+              <p>PDF.js 기반 텍스트 추출 경로가 깨지지 않았는지 확인합니다.</p>
+            </div>
+          </div>
+          <div class="callout">
+            <p>
+              다음 단계는 API 라우팅 통합 테스트, 브라우저 기반 E2E, 운영 로그와 감사 이벤트 검증입니다.
+              특히 인증/문서/아티팩트 흐름은 사용자 데이터와 직결되므로 먼저 넓히기 좋습니다.
+            </p>
+          </div>
+        </section>
+
+        <section class="slide" data-title="learning">
+          <div>
+            <div class="eyebrow"><span class="dot"></span>후속 학습 지도</div>
+            <h2>발표 후에는 기술명을 외우기보다 질문을 따라가면 됩니다</h2>
+          </div>
+          <div class="resource-grid" style="margin-top: 28px;">
+            <div class="resource-card">
+              <h3>1. 웹앱 기본기</h3>
+              <p>어떻게 브라우저가 요청을 보내고, 서버가 응답을 스트리밍하며, DOM이 갱신되는가?</p>
+              <ul>
+                <li>검색어: `Fetch API streaming response`, `Server-Sent Events format`, `ReadableStream getReader`</li>
+                <li>연결 코드: `public/app.js`의 `streamAssistantRequest`, `readEventStream`</li>
+              </ul>
+            </div>
+            <div class="resource-card">
+              <h3>2. Node 서버 기본기</h3>
+              <p>프레임워크 없이 HTTP, 파일, 쿠키, 보안 헤더, 자식 프로세스를 어떻게 다루는가?</p>
+              <ul>
+                <li>검색어: `Node http.createServer`, `Node child_process spawn`, `PBKDF2 password hashing`</li>
+                <li>연결 코드: `src/server.js`, `src/auth.js`, `src/codex.js`</li>
+              </ul>
+            </div>
+            <div class="resource-card">
+              <h3>3. 에이전트 통합</h3>
+              <p>Codex thread/turn, JSON-RPC 요청/응답/알림, sandbox와 승인 정책은 어떤 책임을 갖는가?</p>
+              <ul>
+                <li>검색어: `Codex app-server JSON-RPC`, `Codex sandbox approval policy`</li>
+                <li>연결 코드: `src/codex.js`, `docs/architecture.md`</li>
+              </ul>
+            </div>
+            <div class="resource-card">
+              <h3>4. 사내 지식 검색</h3>
+              <p>문서를 어떻게 잘게 나누고, 어떤 기준으로 질문과 관련된 조각을 고르는가?</p>
+              <ul>
+                <li>검색어: `BM25`, `n-gram similarity`, `hybrid search`, `PDF.js text extraction`</li>
+                <li>연결 코드: `src/store.js`, `src/server.js`의 회사 문서 컨텍스트 함수</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <nav class="controls" aria-label="슬라이드 조작">
+        <div class="control-group">
+          <button class="nav-button" id="prevButton" type="button">이전</button>
+          <button class="nav-button primary" id="nextButton" type="button">다음</button>
+        </div>
+        <div class="progress" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+        <span class="slide-counter" id="slideCounter">1 / 12</span>
+        <span class="print-hint">← → 키 이동 · 인쇄 시 전체 슬라이드 출력</span>
+      </nav>
+    </main>
+
+    <section class="appendix" aria-label="보강 학습 자료">
+      <div class="eyebrow"><span class="dot"></span>보강 자료</div>
+      <h2>자료만 보고도 맥락을 복원할 수 있는 상세 노트</h2>
+      <p class="lead">
+        아래 섹션은 발표 중 모두 설명하지 않아도 되는 보강 자료입니다. 청자는 관심 있는 레이어부터 공식 문서와
+        프로젝트 파일을 같이 읽으면 됩니다.
+      </p>
+
+      <div class="appendix-section">
+        <h3>발표 요약</h3>
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>영역</th>
+              <th>현재 선택</th>
+              <th>왜 중요한가</th>
+              <th>확장 시 고려</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>런타임</td>
+              <td>Node.js 18 이상, CommonJS</td>
+              <td>내장 HTTP, 파일, crypto, child process만으로 MVP 서버를 구성합니다.</td>
+              <td>라우팅이 커지면 Express/Fastify, 타입 안정성이 필요하면 TypeScript를 검토합니다.</td>
+            </tr>
+            <tr>
+              <td>프론트</td>
+              <td>정적 HTML/CSS/Vanilla JS</td>
+              <td>빌드 없이 배포되고, 작은 사내 도구의 변경 비용이 낮습니다.</td>
+              <td>상태와 화면이 더 복잡해지면 컴포넌트 프레임워크 도입을 검토합니다.</td>
+            </tr>
+            <tr>
+              <td>AI 연결</td>
+              <td>Codex CLI app-server, JSON-RPC over stdio</td>
+              <td>서버가 Codex 프로세스를 재사용해 thread/turn 단위로 대화를 이어갑니다.</td>
+              <td>프로토콜 스키마 고정, 버전 호환성, 장애 재시작 전략이 중요해집니다.</td>
+            </tr>
+            <tr>
+              <td>스트리밍</td>
+              <td>SSE 형식, Fetch 스트림 직접 파싱</td>
+              <td>POST 본문, 중지 버튼, 진행 trace를 한 흐름에서 다룹니다.</td>
+              <td>양방향 실시간 협업이 필요하면 WebSocket도 검토할 수 있습니다.</td>
+            </tr>
+            <tr>
+              <td>저장소</td>
+              <td>`data/` 아래 JSON 파일</td>
+              <td>설치와 백업이 단순하고 파일럿 규모에서 이해하기 쉽습니다.</td>
+              <td>동시성, 조회량, 감사 요구가 커지면 PostgreSQL 같은 DB가 필요합니다.</td>
+            </tr>
+            <tr>
+              <td>문서 검색</td>
+              <td>로컬 조각 색인, PDF.js, 키워드와 n-gram 유사도</td>
+              <td>외부 벡터DB나 API 없이 회사 문서 질의 응답의 기본 품질을 확보합니다.</td>
+              <td>문서량이 커지면 전용 검색 엔진이나 벡터 저장소를 선택 기능으로 붙입니다.</td>
+            </tr>
+            <tr>
+              <td>운영</td>
+              <td>systemd 또는 launchd, Cloudflare Tunnel 선택</td>
+              <td>앱은 로컬에 묶고 공개 경로는 터널/VPN/프록시가 맡습니다.</td>
+              <td>SSO, 감사 로그, 모니터링, 백업 복구 리허설을 추가합니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="appendix-section">
+        <h3>레이어별 읽을 파일</h3>
+        <div class="resource-grid">
+          <div class="resource-card">
+            <h3>프로젝트 맥락</h3>
+            <p>프로젝트가 무엇을 하며 어떤 기능을 제공하는지 먼저 봅니다.</p>
+            <ul>
+              <li><a href="../README.md">README.md</a></li>
+              <li><a href="architecture.md">docs/architecture.md</a></li>
+              <li><a href="n100-ubuntu-deploy.md">docs/n100-ubuntu-deploy.md</a></li>
+              <li><a href="macos-deploy.md">docs/macos-deploy.md</a></li>
+            </ul>
+          </div>
+          <div class="resource-card">
+            <h3>서버와 Codex</h3>
+            <p>요청 처리와 Codex bridge가 실제로 어디에서 일어나는지 확인합니다.</p>
+            <ul>
+              <li><a href="../src/server.js">src/server.js</a></li>
+              <li><a href="../src/codex.js">src/codex.js</a></li>
+              <li><a href="../src/auth.js">src/auth.js</a></li>
+              <li><a href="../src/store.js">src/store.js</a></li>
+            </ul>
+          </div>
+          <div class="resource-card">
+            <h3>브라우저 UI</h3>
+            <p>상태 관리, 스트림 파싱, 메시지 렌더링이 한 파일에 모여 있습니다.</p>
+            <ul>
+              <li><a href="../public/index.html">public/index.html</a></li>
+              <li><a href="../public/app.js">public/app.js</a></li>
+              <li><a href="../public/styles.css">public/styles.css</a></li>
+            </ul>
+          </div>
+          <div class="resource-card">
+            <h3>검증 스크립트</h3>
+            <p>현재 테스트가 어떤 위험을 방어하는지 읽기 좋습니다.</p>
+            <ul>
+              <li><a href="../scripts/smoke-test.js">scripts/smoke-test.js</a></li>
+              <li><a href="../scripts/pdf-extraction-smoke.js">scripts/pdf-extraction-smoke.js</a></li>
+              <li><a href="../scripts/check-client-globals.js">scripts/check-client-globals.js</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="appendix-section">
+        <h3>공식 문서와 검색 키워드</h3>
+        <div class="resource-grid">
+          <div class="resource-card">
+            <h3>Node.js</h3>
+            <p>서버, crypto, child process를 직접 이해하는 데 필요한 1차 문서입니다.</p>
+            <ul>
+              <li><a href="https://nodejs.org/api/http.html">Node.js HTTP</a></li>
+              <li><a href="https://nodejs.org/api/child_process.html">Node.js child_process</a></li>
+              <li><a href="https://nodejs.org/api/crypto.html">Node.js crypto</a></li>
+              <li>검색어: `node http streaming response`, `node pbkdf2 timingSafeEqual`</li>
+            </ul>
+          </div>
+          <div class="resource-card">
+            <h3>브라우저 스트리밍</h3>
+            <p>SSE 형식과 Fetch 스트림의 차이를 같이 보면 현재 구현이 잘 보입니다.</p>
+            <ul>
+              <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API">MDN Fetch API</a></li>
+              <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events">MDN Using server-sent events</a></li>
+              <li><a href="https://developer.mozilla.org/en-US/docs/Web/API/EventSource">MDN EventSource</a></li>
+              <li>검색어: `fetch readable stream SSE parser`, `AbortController cancel fetch`</li>
+            </ul>
+          </div>
+          <div class="resource-card">
+            <h3>Codex와 JSON-RPC</h3>
+            <p>프로젝트의 핵심 AI 연결부입니다. thread, turn, notification 개념을 중심으로 읽습니다.</p>
+            <ul>
+              <li><a href="https://developers.openai.com/codex/app-server">Codex App Server</a></li>
+              <li><a href="https://developers.openai.com/codex/cli/features">Codex CLI features</a></li>
+              <li><a href="https://developers.openai.com/codex/concepts/sandboxing">Codex sandboxing</a></li>
+              <li><a href="https://www.jsonrpc.org/specification">JSON-RPC 2.0 Specification</a></li>
+            </ul>
+          </div>
+          <div class="resource-card">
+            <h3>문서 처리와 검색</h3>
+            <p>회사 문서함 품질은 추출, chunking, scoring의 조합으로 결정됩니다.</p>
+            <ul>
+              <li><a href="https://mozilla.github.io/pdf.js/">PDF.js</a></li>
+              <li><a href="https://www.npmjs.com/package/pdfjs-dist">pdfjs-dist on npm</a></li>
+              <li>검색어: `BM25 ranking`, `n-gram similarity`, `hybrid search document retrieval`</li>
+            </ul>
+          </div>
+          <div class="resource-card">
+            <h3>운영과 배포</h3>
+            <p>앱 자체보다 공개 경로와 재시작 정책이 운영 품질을 좌우합니다.</p>
+            <ul>
+              <li><a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/">Cloudflare Tunnel</a></li>
+              <li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.service.html">systemd service unit</a></li>
+              <li><a href="https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html">Apple launchd jobs</a></li>
+              <li>검색어: `reverse proxy localhost app`, `secure cookie behind proxy`</li>
+            </ul>
+          </div>
+          <div class="resource-card">
+            <h3>보안 기본기</h3>
+            <p>이 프로젝트의 보안 코드를 읽을 때 같이 보면 좋은 개념입니다.</p>
+            <ul>
+              <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP">MDN Content Security Policy</a></li>
+              <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP Password Storage Cheat Sheet</a></li>
+              <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Set-Cookie">MDN Set-Cookie</a></li>
+              <li>검색어: `HttpOnly SameSite Secure cookie`, `CSP frame-ancestors`</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="appendix-section">
+        <h3>용어 짧은 해설</h3>
+        <table class="matrix">
+          <thead>
+            <tr>
+              <th>용어</th>
+              <th>이 프로젝트에서의 의미</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>SSE</td>
+              <td>HTTP 응답을 닫지 않고 `event:`와 `data:` 블록을 계속 보내는 서버 단방향 스트리밍 형식입니다.</td>
+            </tr>
+            <tr>
+              <td>JSON-RPC</td>
+              <td>JSON으로 `method`, `params`, `id`를 주고받는 원격 호출 규약입니다. Codex app-server 통신에 쓰입니다.</td>
+            </tr>
+            <tr>
+              <td>Thread / Turn</td>
+              <td>Codex에서 thread는 대화, turn은 한 번의 사용자 요청과 그에 따른 작업 단위입니다.</td>
+            </tr>
+            <tr>
+              <td>Graceful degradation</td>
+              <td>웹 검색, 페이지 요약, PDF 추출 같은 선택 기능이 실패해도 기본 대화 흐름이 가능한 범위에서 계속되는 설계입니다.</td>
+            </tr>
+            <tr>
+              <td>Hybrid search</td>
+              <td>정확 일치, 키워드 점수, 유사도 점수처럼 서로 다른 검색 신호를 섞어 관련 문서를 고르는 방식입니다.</td>
+            </tr>
+            <tr>
+              <td>CSP</td>
+              <td>브라우저가 어떤 스크립트, 이미지, 연결을 허용할지 제한하는 보안 헤더입니다.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <script>
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const prevButton = document.querySelector("#prevButton");
+      const nextButton = document.querySelector("#nextButton");
+      const slideCounter = document.querySelector("#slideCounter");
+      const progressBar = document.querySelector("#progressBar");
+      let currentIndex = 0;
+
+      function showSlide(index) {
+        currentIndex = Math.min(Math.max(index, 0), slides.length - 1);
+        slides.forEach((slide, slideIndex) => {
+          slide.classList.toggle("is-active", slideIndex === currentIndex);
+        });
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === slides.length - 1;
+        slideCounter.textContent = `${currentIndex + 1} / ${slides.length}`;
+        progressBar.style.width = `${((currentIndex + 1) / slides.length) * 100}%`;
+        window.location.hash = `slide-${currentIndex + 1}`;
+      }
+
+      function readInitialSlide() {
+        const match = window.location.hash.match(/slide-(\d+)/);
+        if (!match) return 0;
+        return Number(match[1]) - 1;
+      }
+
+      prevButton.addEventListener("click", () => showSlide(currentIndex - 1));
+      nextButton.addEventListener("click", () => showSlide(currentIndex + 1));
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowLeft") showSlide(currentIndex - 1);
+        if (event.key === "ArrowRight") showSlide(currentIndex + 1);
+        if (event.key === "Home") showSlide(0);
+        if (event.key === "End") showSlide(slides.length - 1);
+      });
+
+      showSlide(readInitialSlide());
+    </script>
+  </body>
+</html>

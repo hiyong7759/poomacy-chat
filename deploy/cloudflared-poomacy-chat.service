@@ -1,0 +1,16 @@
+[Unit]
+Description=Cloudflare Tunnel for Poomacy Chat
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=codexbot
+Group=codexbot
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/env cloudflared --config /home/codexbot/.cloudflared/config.yml tunnel run poomacy-chat
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
